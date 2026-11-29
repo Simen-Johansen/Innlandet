@@ -260,3 +260,22 @@ One entry per significant prompt. Format:
   Options were 11-27 everywhere, a fixture edit, or documenting the failure. Simen chose 11-27. README, `checks.yml`
   (`EVAL_TODAY` and the filter step `--today 2026-11-27`) and ROADMAP now say 11-27. At 11-27, `check_grants`,
   `check_sources`, `check_catalog` and `check_fixtures` PASS. The earlier 12-03 numbers above are superseded.
+
+  ## 2026-11-28: Regionalt kulturfond rejected in some runs (matcher variance), first hypothesis reverted
+- **Who:** Simen + Claude Code
+- **Prompt:** "Find out why Regionalt kulturfond is rejected in some runs of cases 02 and 04, without changing eval/."
+- **Found:** Full eval 28.11 gave 23/25 (`docs/eval-logs/eval_2026-11-28_103011.log`, 3.84 USD). Cases 02 and 04 each
+  failed 1 of 3 runs with `regionalt_kulturfond_innlandet: expected match, got reject`. Stages 1-3 were identical in
+  every run, so the matcher (stage 4) is the source. Probes the same day brought it to 4 rejects in 14 runs.
+- **First hypothesis, rejected:** the scope sentence "Ordningen er åpen for alle kultur- og kunstuttrykk" was thought to
+  be missing from the matcher's view, so condition 1 in `harness/prompts/match.md` was widened. Case 02 failed again
+  (1 of 2 runs). The sentence sits under "Hvem kan søke", which `filter.py` never passes to the matcher
+  (`MATCH_SECTIONS`), so the change could not work. **The prompt change was reverted.**
+- **Outcome:** reading `out/match_input.md` showed that the grant's own `###` sub-headings sit at the same level as the
+  filter's section headings, so "Hva kan det søkes om" appears to end after one line. Fix in `harness/filter.py`:
+  headings inside a section go one level down (`###` → `####`). Prompt, grant files and `eval/` unchanged.
+  Free checks: `check_filter`, `check_grants` PASS. Details: `docs/stress/kulturfond-flaky/README.md`.
+- **Pass condition, written before Run B:** 25/25, kulturfond `match` in all 6 runs of 02 and 04, every `must_reject`
+  case still passing.
+- **Result (29.11, Run B):** 25/25, 3.91 USD (`docs/eval-logs/eval_2026-11-29_122225.log`). Kulturfond matched 6/6,
+  all `must_reject` cases passed. Fix kept. 0 rejects in 6 runs against 4 in 14 before: lower, not proven zero.
