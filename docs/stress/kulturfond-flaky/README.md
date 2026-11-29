@@ -1,4 +1,4 @@
-# Known failure (fix pending verification): Regionalt kulturfond rejected about 1 run in 4 (2026-11-28)
+# Fixed (verified 2026-11-29): Regionalt kulturfond rejected about 1 run in 4 (2026-11-28)
 
 **Symptom.** Full eval 28.11 (`docs/eval-logs/eval_2026-11-28_103011.log`, 3.84 USD): **23/25 cases**.
 `02_typical_arts_two_municipalities` (run 1) and `04_boundary_arts_hamar_only` (run 2) each failed 1 of 3 runs with
@@ -31,7 +31,7 @@ so they read as part of their section. Prompt, grant files and `eval/` are uncha
 **Side effect to watch:** other grants with sub-headings (for example fondsordning's `Avgrensing`) now show
 their exclusions as part of "Hva kan det søkes om". That is more correct, but it can change reject verdicts.
 
-## To do on 2026-11-29 (not verified yet)
+## Verification plan for 2026-11-29 (done, result below)
 
 1. **Wait until after 11:15 local time (10:15 UTC).** The last model call on 28.11 was at 10:04 UTC. The kill switch
    halts above 5 USD in 24 h (`harness/run.py`, `DAY_BUDGET_USD`), and the 24-hour total was 4.91 USD on 28.11.
@@ -46,3 +46,11 @@ their exclusions as part of "Hva kan det søkes om". That is more correct, but i
    - If a case that passed before now fails: revert the `filter.py` change and keep this note as a known failure.
 4. **Record the result** here (before 23/25, after x/25, cost), in the white paper evaluation section, and in
    `docs/prompt-log.md` if needed. Commit only after Simen approves.
+
+## Result (2026-11-29, Run B)
+
+Full eval `python eval/run_eval.py`, started 12:22 local with 0.00 USD spent in the last 24 h (`out/HALTED` absent):
+**25/25 cases, 3.91 USD** (`docs/eval-logs/eval_2026-11-29_122225.log`, line 1035). Before the fix: 23/25 (28.11).
+Cases 02 and 04 passed 3/3 each, so kulturfond was `match` in all 6 runs. Every `must_reject` case,
+11_reject_off_topic, stress_01/02, 13 and 14 passed 3/3. The fix is kept. Note the sample size: 0 rejects in 6 runs
+now against 4 in 14 before. The reject rate is lower, but this does not prove it is zero.

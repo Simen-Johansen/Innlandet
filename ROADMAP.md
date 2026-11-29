@@ -37,7 +37,7 @@ Every arrow is a file and a check.
 35/100 points are evaluation and stress testing, 10 are honest reporting and human-in-the-loop control.
 We slipped about 12 days after the demo (nothing was committed 12.11–23.11). The plan stays the same: we cut slack,
 not scope. Everything below is still planned; dates that moved are said plainly.
-**Spend:** 5 USD per rolling 24 h (kill switch). A 3-run eval is about 2.9 USD, so Run A and Run B need two
+**Spend:** 5 USD per rolling 24 h (kill switch). A 3-run eval is about 2.5–3.9 USD (Run B, 25 cases: 3.91), so Run A and Run B need two
 different 24 h windows. Pre-flight before any paid run: `out/HALTED` absent, 24 h cost below 2 USD.
 
 ### Done (status 24.11)
@@ -65,7 +65,7 @@ different 24 h windows. Pre-flight before any paid run: `out/HALTED` absent, 24 
 | Tue 24.11 | Run A (3-run eval) starts | Run B needs a separate 24 h window before 03.12 |
 | Wed 25.11 | live `update_grants.py` + `catalog.py` | index is stale now; a run on/after 25.11 also holds for `EVAL_TODAY=2026-12-03` |
 | Wed 25.11 evening | corpus refreshed, every `expected.json` re-checked | Run B only means something on the refreshed corpus |
-| Sun 29.11 | Run B (final 3-run eval; moved from 26.11, reference date `EVAL_TODAY=2026-11-27`), once the 24 h spend allows | the raw log for the appendix |
+| Sun 29.11 | **Done:** Run B (final 3-run eval; moved from 26.11, reference date `EVAL_TODAY=2026-11-27`): 25/25, 3.91 USD | the raw log for the appendix |
 | Sun 29.11 | white-paper full draft | two days left for numbers and appendices |
 | Wed 02.12 | freeze steps, `git tag exam`, push (only on explicit go-ahead) | tag never moves |
 | Thu 03.12 11:59 | Wiseflow (aim for Wed evening) | deadline |
@@ -99,7 +99,8 @@ different 24 h windows. Pre-flight before any paid run: `out/HALTED` absent, 24 
 4. Fix anything Run A showed.
 
 ### Sun 29.11 (planned for Thu 26.11; moved)
-1. **C5 Run B, task 013** (~2.9 USD, final): pre-flight, `python eval/run_eval.py`; save the raw log for the appendix;
+Done 29.11: Run B 25/25 cases (every model case 3/3), 3.91 USD, `docs/eval-logs/eval_2026-11-29_122225.log`.
+1. **C5 Run B, task 013** (~2.9 USD planned, 3.91 actual, final): pre-flight, `python eval/run_eval.py`; save the raw log for the appendix;
    update `docs/stress/013-stress-dependency.md` (1-run 23/23, 3-run A and B, ~2.9 USD) and tick task 013.
 2. The corpus is frozen after this run: `eval/corpus/grants/` is not touched again.
 3. White paper: evaluation chapter from the Run A/B logs and the judge table.

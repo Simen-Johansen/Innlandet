@@ -72,7 +72,7 @@ See the exit code in PowerShell with `$LASTEXITCODE`, in bash with `echo $?`.
 It prints a pass/fail table, writes `out/eval_report.json` and a raw log in `docs/eval-logs/`, and
 exits 0 only if all cases pass. `--case NAME` runs one case, `--runs 1` is a cheap smoke test.
 A full run is 25 cases: 15 reach the model and run 3 times, 10 stop before it and run once. It costs about
-3.3 USD (Run A, 23 cases: 2.49 USD), so check the budget first (kill switch: 5 USD per 24 h).
+3.9 USD (Run B 29.11: 3.91 USD; Run A, 23 cases: 2.49 USD), so check the budget first (kill switch: 5 USD per 24 h).
 Every case runs on the `today` in its `expected.json` (2026-11-27, case 06 2026-12-02), not on the real date.
 Each case's `expected.json` is written by the Author before the case is first run.
 Refreshing the corpus is a human act: copy, re-check every `expected.json`, commit.
@@ -123,7 +123,7 @@ always the real date, and only that line differs.
 
 **What else to know**
 - Use `--offline`. It reads the saved Brreg fixtures. Live Brreg data may have changed since submission.
-- `run.py --offline` (about 0.30 USD) and `run_eval.py` (about 3.3 USD) call the model, so they need a logged-in
+- `run.py --offline` (about 0.30 USD) and `run_eval.py` (about 3.9 USD) call the model, so they need a logged-in
   Claude Code CLI. The dry run, every `check_*.py` and `python -m pytest` are free.
 - **The repo is frozen.** The tag `exam` is the submitted commit and the last commit; it is never moved. The weekly
   grant update (`update-grants.yml`) has no schedule and is disabled on GitHub, so nothing commits after the tag.

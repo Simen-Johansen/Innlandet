@@ -34,8 +34,9 @@ time in its own 24 h window. No fixed dates: run whenever the 24 h window has ro
 
 - [x] **Run A, current corpus.** 2026-11-24: 23/23 PASS, all model cases 3/3, 2.49 USD
       (`docs/eval-logs/eval_2026-11-24_110707.log`).
-- [ ] **Run B, after the corpus refresh (the final run, before the exam deadline).** Its log is the raw
-      evaluation log for the appendix.
+- [x] **Run B, after the corpus refresh (the final run, before the exam deadline).** Its log is the raw
+      evaluation log for the appendix. 2026-11-29: 25/25 PASS, all model cases 3/3, 3.91 USD
+      (`docs/eval-logs/eval_2026-11-29_122225.log`).
       Only meaningful if someone has copied the new grants into `eval/corpus/` and re-checked every
       `expected.json` (README: a human act). Refreshing `context/grants/` alone does not change the eval.
 

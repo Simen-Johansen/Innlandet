@@ -97,7 +97,8 @@ Full test set `python eval/run_eval.py` after the repair:
 - **Run A**, 3 runs per model case, current corpus (frozen 10.11), 2026-11-24: **23/23 PASS**, every model
   case 3/3, 2.49 USD (`docs/eval-logs/eval_2026-11-24_110707.log`). A full 3-run eval costs about 2.5–2.9 USD,
   not 2.3 as first estimated, so it needs a 24 h window of its own under the 5 USD cap.
-- **Run B**, after the corpus refresh: planned 26.11; result goes here (raw log for the appendix).
+- **Run B**, refreshed corpus (25 cases), run 2026-11-29 with reference date 2026-11-27 (case 06: 2026-12-02):
+  **25/25 PASS**, every model case 3/3, 3.91 USD (`docs/eval-logs/eval_2026-11-29_122225.log`, the raw log for the appendix).
 
 `eval/check_update.py` FAILs ("harness/update_grants.py does not exist"): that is the check for task 015,
 not built yet, and unrelated to this task.
