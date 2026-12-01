@@ -1,11 +1,70 @@
 # Innlandet
 
-Course project, KIUA2003. Agentic workflow, work in progress. See [SPEC.md](SPEC.md).
+Volunteer Grant Navigator (course project, KIUA2003): an org number and a project idea in, a checked grant checklist
+for an Innlandet club out. See [SPEC.md](SPEC.md) and the whitepaper in [docs/whitepaper/](docs/whitepaper/).
+
+## For the evaluator: the submitted version
+
+The tag `exam` is the submitted commit. Do these steps in one terminal opened in the repo folder:
+
+1. **Set the reference date first, before any command:** `EVAL_TODAY=2026-11-27`.
+   - bash: `export EVAL_TODAY=2026-11-27`
+   - PowerShell: `$env:EVAL_TODAY = "2026-11-27"`
+   - cmd: `set EVAL_TODAY=2026-11-27`
+2. `git checkout exam`
+3. `python harness/run.py --offline --dry-run` (free, no model calls)
+4. `python harness/run.py --offline` (about 0.30 USD, exit 0)
+5. `python eval/run_eval.py` (about 3.9 USD, 25/25 PASS)
+
+`python` or `python3` both work; the harness starts every stage with the same interpreter you used.
+Steps 4 and 5 need a logged-in Claude Code CLI (see "Offline run" below). No `.env` or API key is needed.
+
+**Budget.** Steps 4 and 5 together cost about 4.2 USD, close to the kill switch cap of 5 USD per 24 h. A second
+eval, or a few extra runs, on the same day takes you past it, and the next run halts with exit 4 (`out/HALTED`).
+Wait 24 h, or rerun cheaply with `python eval/run_eval.py --runs 1` or `--case NAME`. Three failed runs in a row
+also halt (exit 4), which is what happens if you forget `EVAL_TODAY` three times.
+
+**Expected leftover file.** `run_eval.py` writes a new raw log to `docs/eval-logs/`, so `git status` shows one
+untracked file afterwards. That is expected. Everything else goes to `out/`, which git ignores.
+
+2026-11-27 is the frozen reference date for the final eval (Run B). Run B itself ran on 2026-11-29 with this
+reference date; the repo was submitted on 2026-12-03, and the results hold for 2026-11-27 whatever day you run it.
+
+| Command | Date it uses | You set |
+|---|---|---|
+| `python eval/check_*.py`, `python harness/run.py --offline` | `EVAL_TODAY` | `EVAL_TODAY=2026-11-27` |
+| `python eval/run_eval.py` | its own fixed dates: **2026-11-27** for every case, except 06 (deadline passed), which uses **2026-12-02**; frozen corpus `eval/corpus/grants/` | nothing (it overrides `EVAL_TODAY`) |
+| `python eval/judge.py` | none (scores a plan, advice only) | nothing |
+
+**Why 2026-11-27 and not the submission day.** The running example (`fixtures/input_hamar.json`, an outdoor project)
+is expected to match "Tilskudd til friluftslivsaktivitet" (`fixtures/expected_matches.json`). That grant's only
+deadline is 2026-12-01. On any later date the filter correctly drops it (`no_open_deadline`), so the
+matcher check (`check_matches.py`) fails, and `run.py` exits 1 after it has called the model. That is the right
+answer for that date, but it is not the submitted result. On 2026-11-27 every check passes and the eval has the
+same dates.
+
+**If you forget `EVAL_TODAY`.** Then the real date is used:
+- from 2026-12-02, the running example fails at stage 4 as described above (exit 1, about 0.20 USD spent);
+- from **2026-12-25**, the grant files are also more than 30 days past `checked_at`. `check_grants.py` FAILs, and
+  `run.py` halts with exit 4 (`out/HALTED`) before any model call.
+
+Delete `out/HALTED` if it exists, set the date and run again. The "generated" date at the top of the plan is
+always the real date, and only that line differs.
+
+**What else to know**
+- Use `--offline`. It reads the saved Brreg fixtures. Live Brreg data may have changed since submission.
+- The dry run, every `check_*.py` and `python -m pytest` are free. The checks in "Setup" step 3 also need
+  `EVAL_TODAY` set.
+- **The repo is frozen.** The tag `exam` is the submitted commit and the last commit; it is never moved. The weekly
+  grant update (`update-grants.yml`) has no schedule and is disabled on GitHub, so nothing commits after the tag.
+  It also does nothing if someone starts it by hand while the tag exists. CI (`checks.yml`) runs only on pull
+  requests and manual runs, never commits, and sets `EVAL_TODAY=2026-11-27` itself.
 
 ## Setup
 
-1. Python 3.12 or newer, available as `python`. Harness and checks use the standard library only.
-2. Copy `.env.example` to `.env` and fill in values.
+1. Python 3.12 or newer, started as `python` or `python3`. Harness and checks use the standard library only.
+2. No `.env` or API key is needed. Stages 4 and 5 call the Claude Code CLI, which runs on its own login
+   (see `docs/safe-operation.md`).
 3. Run the checks for each stage, e.g. `python harness/entity.py fixtures/input_hamar.json --offline`,
    then `python eval/check_entity.py`. Every check must print PASS. The checks in `eval/` are the source of truth.
 4. Optional extra unit tests: `python -m pytest` (needs pytest installed).
@@ -15,7 +74,7 @@ Course project, KIUA2003. Agentic workflow, work in progress. See [SPEC.md](SPEC
 One command runs the whole chain (stages 1–6) on the saved Brreg fixtures, with a check after each stage.
 
 **You need**
-- Python 3.12 or newer, started as `python` (check: `python --version`).
+- Python 3.12 or newer, started as `python` or `python3` (check: `python --version`).
 - Claude Code CLI, logged in (check: `claude --version`; log in once with `claude`). Stages 4 and 5 call it.
 - A terminal opened in the repo folder. PowerShell, cmd or bash all work.
 
@@ -82,50 +141,4 @@ Refreshing the corpus is a human act: copy, re-check every `expected.json`, comm
 `source_modified` and writes `out/update_report.json`. It only refreshes dates and wording; anything that
 may change a fact becomes a draft in `context/grants_pending/` for a human. Offline test:
 `python eval/check_update.py`. `.github/workflows/update-grants.yml` ran it weekly in CI until the exam freeze
-(26.11). Now it runs only by hand (see below).
-
-## Submitted version and reproducing it later (for the evaluator)
-
-**Set this date first, in the same terminal, before any command: `EVAL_TODAY=2026-11-27`.** That is the frozen
-reference date for the final eval (Run B). Run B itself ran on 2026-11-29 with this reference date; the repo was
-submitted on 2026-12-03, and the results hold for 2026-11-27 whatever day you run it.
-- bash: `export EVAL_TODAY=2026-11-27`
-- PowerShell: `$env:EVAL_TODAY = "2026-11-27"`
-- cmd: `set EVAL_TODAY=2026-11-27`
-
-Then check out the submitted commit and follow "Setup" and "Offline run" above:
-```
-git checkout exam
-python harness/run.py --offline --dry-run
-python harness/run.py --offline
-```
-
-| Command | Date it uses | You set |
-|---|---|---|
-| `python eval/check_*.py`, `python harness/run.py --offline` | `EVAL_TODAY` | `EVAL_TODAY=2026-11-27` |
-| `python eval/run_eval.py` | its own fixed dates: **2026-11-27** for every case, except 06 (deadline passed), which uses **2026-12-02**; frozen corpus `eval/corpus/grants/` | nothing (it overrides `EVAL_TODAY`) |
-| `python eval/judge.py` | none (scores a plan, advice only) | nothing |
-
-**Why 2026-11-27 and not the submission day.** The running example (`fixtures/input_hamar.json`, an outdoor project)
-is expected to match "Tilskudd til friluftslivsaktivitet" (`fixtures/expected_matches.json`). That grant's only
-deadline is 2026-12-01. On any later date the filter correctly drops it (`no_open_deadline`), so the
-matcher check (`check_matches.py`) fails, and `run.py` exits 1 after it has called the model. That is the right
-answer for that date, but it is not the submitted result. On 2026-11-27 every check passes and the eval has the
-same dates.
-
-**If you forget `EVAL_TODAY`.** Then the real date is used:
-- from 2026-12-02, the running example fails at stage 4 as described above (exit 1, about 0.20 USD spent);
-- from **2026-12-25**, the grant files are also more than 30 days past `checked_at`. `check_grants.py` FAILs, and
-  `run.py` halts with exit 4 (`out/HALTED`) before any model call.
-
-Delete `out/HALTED` if it exists, set the date and run again. The "generated" date at the top of the plan is
-always the real date, and only that line differs.
-
-**What else to know**
-- Use `--offline`. It reads the saved Brreg fixtures. Live Brreg data may have changed since submission.
-- `run.py --offline` (about 0.30 USD) and `run_eval.py` (about 3.9 USD) call the model, so they need a logged-in
-  Claude Code CLI. The dry run, every `check_*.py` and `python -m pytest` are free.
-- **The repo is frozen.** The tag `exam` is the submitted commit and the last commit; it is never moved. The weekly
-  grant update (`update-grants.yml`) has no schedule and is disabled on GitHub, so nothing commits after the tag.
-  It also does nothing if someone starts it by hand while the tag exists. CI (`checks.yml`) runs only on pull
-  requests and manual runs, never commits, and sets `EVAL_TODAY=2026-11-27` itself.
+(26.11). Now it runs only by hand (see "For the evaluator" above).
