@@ -21,7 +21,7 @@ Steps 4 and 5 need a logged-in Claude Code CLI (see "Offline run" below). No `.e
 
 **Budget.** Steps 4 and 5 together cost about 4.2 USD, close to the kill switch cap of 5 USD per 24 h. A second
 eval, or a few extra runs, on the same day takes you past it, and the next run halts with exit 4 (`out/HALTED`).
-Wait 24 h, or rerun cheaply with `python eval/run_eval.py --runs 1` or `--case NAME`. Three failed runs in a row
+Wait until the 24 h window has passed, then delete out/HALTED, or rerun cheaply with `python eval/run_eval.py --runs 1` or `--case NAME`. Three failed runs in a row
 also halt (exit 4), which is what happens if you forget `EVAL_TODAY` three times.
 
 **Expected leftover file.** `run_eval.py` writes a new raw log to `docs/eval-logs/`, so `git status` shows one
