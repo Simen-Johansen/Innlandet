@@ -57,7 +57,8 @@ always the real date, and only that line differs.
   `EVAL_TODAY` set.
 - **The repo is frozen.** The tag `exam` is the submitted commit and the last commit; it is never moved. The weekly
   grant update (`update-grants.yml`) has no schedule and is disabled on GitHub, so nothing commits after the tag.
-  It also does nothing if someone starts it by hand while the tag exists. CI (`checks.yml`) runs only on pull
+  It also does nothing if someone starts it by hand while the tag exists (why and how, with evidence: see
+  "How it ran automatically, and how it is stopped for the exam" below). CI (`checks.yml`) runs only on pull
   requests and manual runs, never commits, and sets `EVAL_TODAY=2026-11-27` itself.
 
 ## Setup
@@ -140,5 +141,51 @@ Refreshing the corpus is a human act: copy, re-check every `expected.json`, comm
 `python harness/update_grants.py` compares each county page's "Sist endret" with the stored
 `source_modified` and writes `out/update_report.json`. It only refreshes dates and wording; anything that
 may change a fact becomes a draft in `context/grants_pending/` for a human. Offline test:
-`python eval/check_update.py`. `.github/workflows/update-grants.yml` ran it weekly in CI until the exam freeze
-(26.11). Now it runs only by hand (see "For the evaluator" above).
+`python eval/check_update.py`.
+
+### How it ran automatically, and how it is stopped for the exam
+**What it did.** `.github/workflows/update-grants.yml` ran every Monday at 05:00 UTC (`schedule: cron`). After
+`update_grants.py` and a green `check_grants.py` it either committed the refreshed grant files straight to `main`, or
+opened a PR with the drafts for a human (the human gate), or opened an issue if the kill switch fired. It really did
+this: the scheduled run on 2026-11-23 committed `023dc04` ("Weekly grant update 2026-11-23") as `github-actions[bot]`.
+
+**Why it is stopped.** The next scheduled run was Mon 30.11, before the submission. A bot commit after the tag would
+mean the submitted commit (`exam`) is no longer the last one, and refreshed grant files could change which grants
+match, so the results in this README and in the eval logs would no longer reproduce. The submitted repo must not
+change on its own.
+
+**How it is stopped (three independent layers, done 26.11).**
+1. *No trigger.* The `schedule:` block is removed. The workflow can only be started by hand:
+   ```yaml
+   on:
+     workflow_dispatch:
+   ```
+2. *Disabled on GitHub.* `gh workflow disable update-grants`, so it cannot be started at all until someone
+   re-enables it.
+3. *Tag guard in the workflow.* A first job checks whether the tag `exam` exists. If it does, the `update` job is
+   skipped: no fetch, commit, PR or issue, even if someone re-enables and starts the workflow by hand.
+   ```yaml
+   freeze:
+     steps:
+       - run: |
+           if gh api "repos/${{ github.repository }}/git/refs/tags/exam" > /dev/null 2>&1; then
+             echo "frozen=true" >> "$GITHUB_OUTPUT"   # exam tag exists: nothing to do
+   update:
+     needs: freeze
+     if: needs.freeze.outputs.frozen == 'false'
+   ```
+
+**Evidence (checked 01.12).**
+```
+$ gh workflow list --all
+checks          active
+update-grants   disabled_manually
+$ gh run list --workflow update-grants.yml
+completed  success  update-grants  main  schedule  2026-11-23   <- last run; none on 30.11
+completed  failure  update-grants  main  schedule  2026-11-16
+```
+The only bot commit in the history is `023dc04` (`git log --all --author=github-actions`). The other workflow,
+`checks.yml`, runs only on pull requests and by hand, has `contents: read`, and never commits.
+
+What is still possible: a person can run `python harness/update_grants.py` locally by hand. That only changes local
+files and `out/`, and nothing reaches the repo without a human commit.
