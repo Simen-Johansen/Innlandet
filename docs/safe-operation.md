@@ -19,8 +19,8 @@ but no automated check tries a forbidden edit yet (a candidate for task 012).
 The only possible secret is `ANTHROPIC_API_KEY`. Today there is none: `claude` runs on a Claude Pro
 login, there is no `.env`, and CI never calls `claude` (checked 2026-11-10). If a key is added, it
 lives in `.env`, which `.gitignore` has ignored since
-commit `ad47399` (2026-10-15, the second commit, minutes after the scaffold and before any secret
-existed). `git log --all -- .env` is empty, so the file has never been in the history.
+commit `ad47399` (2026-10-15, the first commit, 13 minutes before the scaffold `ff1388a` and before
+any secret existed). `git log --all -- .env` is empty, so the file has never been in the history.
 `.env.example` holds the variable name only, with no value. Claude Code may not read `.env` (see
 above). Measured by: the CI step `git check-ignore .env` in `.github/workflows/checks.yml`, which
 fails the build if the ignore rule is ever removed.
