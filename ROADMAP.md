@@ -1,7 +1,7 @@
 # Roadmap: Volunteer Grant Navigator (Tilskudds-los for frivilligheten)
 
-Updated Tue 24.11 (W48). Compulsory 2 (tasks 001–008) is done; the demo ran 12.11; facts fixed and catalog
-triaged 24.11. What remains is evidence (judge, Run A, Run B), the corpus refresh and the white paper: see Run-in.
+Updated Tue 01.12 (W49). All tasks are done: judge calibration and Run A 24.11 (23/23), corpus refresh, Run B
+29.11 (25/25, 3.91 USD). The white paper is submitted on Wiseflow; the tag `exam` is the submitted commit.
 
 ## The chain (architecture figure for the report)
 

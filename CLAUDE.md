@@ -1,6 +1,6 @@
 # Volunteer Grant Navigator: org number + project idea → verified grant checklist for Innlandet clubs.
 
-## Commands (use `python`, never `python3`: python3 does not exist on our machines)
+## Commands (use `python`; our machines have no `python3`)
 - Full offline run: `python harness/run.py --offline`
 - Wiring only: `python harness/run.py --offline --dry-run`
 - Checks: each stage has `python eval/check_<stage>.py`; all must print PASS

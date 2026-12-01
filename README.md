@@ -1,7 +1,7 @@
 # Innlandet
 
 Volunteer Grant Navigator (course project, KIUA2003): an org number and a project idea in, a checked grant checklist
-for an Innlandet club out. See [SPEC.md](SPEC.md) and the whitepaper in [docs/whitepaper/](docs/whitepaper/).
+for an Innlandet club out. See [SPEC.md](SPEC.md). The white paper is submitted separately on Wiseflow.
 
 ## For the evaluator: the submitted version
 
